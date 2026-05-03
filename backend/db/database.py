@@ -1,11 +1,16 @@
 import sqlite3
 import uuid
 import json
+import os
 
-conn = sqlite3.connect("iam.db", check_same_thread=False)
+# ✅ FIXED PATH (VERY IMPORTANT)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(BASE_DIR, "iam.db")
+
+conn = sqlite3.connect(DB_PATH, check_same_thread=False)
 cursor = conn.cursor()
 
-# Dataset table
+# Create table
 cursor.execute("""
 CREATE TABLE IF NOT EXISTS datasets (
     id TEXT PRIMARY KEY,
@@ -29,8 +34,10 @@ def create_dataset(metrics, time_series):
         json.dumps(metrics),
         json.dumps(time_series)
     ))
-
+    
     conn.commit()
+    print("✅ Saved dataset:", dataset_id)   # DEBUG
+
     return dataset_id
 
 
@@ -46,4 +53,5 @@ def get_datasets():
             "metrics": json.loads(r[2]),
             "time_series": json.loads(r[3])
         })
+
     return data

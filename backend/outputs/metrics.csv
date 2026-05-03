@@ -1,0 +1,5 @@
+,accuracy,precision,recall,f1
+IsolationForest,1.0,1.0,1.0,1.0
+OneClassSVM,0.8636363636363636,0.4,0.4,0.4
+LOF,0.8863636363636364,0.0,0.0,0.0
+Autoencoder,0.9545454545454546,0.8,0.8,0.8

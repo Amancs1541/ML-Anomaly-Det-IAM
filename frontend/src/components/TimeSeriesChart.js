@@ -5,13 +5,21 @@ import {
 export default function TimeSeriesChart({ data }) {
   if (!data) return null;
 
+  const formatted = data.map(d => ({
+    ...d,
+    time: new Date(d.time).toLocaleTimeString()
+  }));
+
   return (
-    <LineChart width={700} height={300} data={data}>
-      <CartesianGrid />
-      <XAxis dataKey="time" />
-      <YAxis />
-      <Tooltip />
-      <Line dataKey="anomalies" />
-    </LineChart>
+    <div>
+      <h3>Anomaly Over Time</h3>
+      <LineChart width={700} height={300} data={formatted}>
+        <CartesianGrid />
+        <XAxis dataKey="time" />
+        <YAxis />
+        <Tooltip />
+        <Line dataKey="anomalies" />
+      </LineChart>
+    </div>
   );
 }

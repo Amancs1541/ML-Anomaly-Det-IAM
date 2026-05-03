@@ -1,13 +1,17 @@
-import React from "react";
-import DatasetList from "./components/DatasetList";
+import React, { useState } from "react";
 import Upload from "./components/Upload";
+import DatasetList from "./components/DatasetList";
 
 function App() {
+  const [refresh, setRefresh] = useState(0);
+
   return (
-    <div>
-      <h1>IAM Anomaly Dashboard</h1>
-      <Upload />
-      <DatasetList />
+    <div style={{ padding: "20px" }}>
+      <h1>IAM Anomaly Detection Dashboard</h1>
+
+      <Upload onUpload={() => setRefresh(r => r + 1)} />
+
+      <DatasetList refresh={refresh} />
     </div>
   );
 }

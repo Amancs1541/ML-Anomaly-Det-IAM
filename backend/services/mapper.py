@@ -1,18 +1,62 @@
-def auto_map(df):
-    mapping = {}
+import pandas as pd
+
+
+def auto_map(df: pd.DataFrame) -> pd.DataFrame:
+    column_map = {}
+    used_targets = set()
 
     for col in df.columns:
         c = col.lower()
+        target = None
 
-        if "user" in c or "email" in c:
-            mapping[col] = "user_id"
-        elif "time" in c:
-            mapping[col] = "timestamp"
+        # ----------------------------
+        # USER
+        # ----------------------------
+        if any(x in c for x in ["user", "principal", "email", "name"]):
+            target = "user_id"
+
+        # ----------------------------
+        # TIME
+        # ----------------------------
+        elif any(x in c for x in ["time", "date"]):
+            target = "timestamp"
+
+        # ----------------------------
+        # IP
+        # ----------------------------
         elif "ip" in c:
-            mapping[col] = "ip"
-        elif "status" in c or "result" in c:
-            mapping[col] = "status"
-        elif "action" in c or "event" in c:
-            mapping[col] = "action"
+            target = "ip_address"
 
-    return df.rename(columns=mapping)
+        # ----------------------------
+        # ACTION
+        # ----------------------------
+        elif any(x in c for x in ["action", "event", "app", "operation"]):
+            target = "action"
+
+        # ----------------------------
+        # APPLY ONLY IF NOT DUPLICATE
+        # ----------------------------
+        if target and target not in used_targets:
+            column_map[col] = target
+            used_targets.add(target)
+
+    df = df.rename(columns=column_map)
+
+    # 🔥 REMOVE DUPLICATE COLUMNS IF ANY STILL EXIST
+    df = df.loc[:, ~df.columns.duplicated()]
+
+    # ----------------------------
+    # HANDLE STATUS
+    # ----------------------------
+    if "status" in df.columns:
+        def extract_status(x):
+            if isinstance(x, dict):
+                return "success" if x.get("errorCode", 1) == 0 else "failure"
+            return "unknown"
+
+        df["status"] = df["status"].apply(extract_status)
+
+    if "status" not in df.columns:
+        df["status"] = "success"
+
+    return df

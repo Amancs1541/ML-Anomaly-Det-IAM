@@ -1,26 +1,32 @@
 import React, { useEffect, useState } from "react";
+import { fetchDatasets } from "../api";
+import ModelChart from "./ModelChart";
+import TimeSeriesChart from "./TimeSeriesChart";
 
-export default function DatasetList() {
+export default function DatasetList({ refresh }) {
   const [datasets, setDatasets] = useState([]);
   const [selected, setSelected] = useState(null);
 
+  const load = async () => {
+    const data = await fetchDatasets();
+    setDatasets(data);
+  };
+
   useEffect(() => {
-    fetch("http://localhost:8000/datasets")
-      .then(res => res.json())
-      .then(data => setDatasets(data));
-  }, []);
+    load();
+  }, [refresh]);
 
   return (
     <div style={{ display: "flex", gap: "40px" }}>
-
+      
       {/* LEFT PANEL */}
       <div>
         <h3>Datasets</h3>
         <ul>
-          {datasets.map(d => (
+          {datasets.map((d) => (
             <li
               key={d.id}
-              style={{ cursor: "pointer" }}
+              style={{ cursor: "pointer", marginBottom: "10px" }}
               onClick={() => setSelected(d)}
             >
               {d.id}
@@ -35,11 +41,16 @@ export default function DatasetList() {
           <>
             <h2>Dataset: {selected.id}</h2>
 
-            {/* MODEL GRAPH */}
             <ModelChart metrics={selected.metrics} />
-
-            {/* TIME SERIES */}
             <TimeSeriesChart data={selected.time_series} />
+
+            <p>
+              Total anomalies:{" "}
+              {selected.time_series.reduce(
+                (sum, item) => sum + item.anomalies,
+                0
+              )}
+            </p>
           </>
         )}
       </div>

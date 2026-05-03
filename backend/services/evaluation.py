@@ -103,7 +103,7 @@ def plot_time_series(timestamps, y_pred):
     df['timestamp'] = pd.to_datetime(df['timestamp'])
 
     df.set_index("timestamp", inplace=True)
-    resampled = df.resample("H").sum()
+    resampled = df.resample("h").sum()
 
     plt.figure()
     resampled['anomaly'].plot()
