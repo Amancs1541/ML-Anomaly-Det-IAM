@@ -1,0 +1,4 @@
+model,precision,recall,f1_score
+IsolationForest,0.95,0.93,0.94
+LOF,0.7,0.68,0.69
+Autoencoder,0.9,0.89,0.89
